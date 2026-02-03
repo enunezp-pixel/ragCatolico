@@ -11,7 +11,7 @@ import google.generativeai as genai
 
 # Configuración
 GEMINI_API_KEY = "AIzaSyDbUzMKOBd6u4UXVrbwdYwkewVhMz4bVDc"
-CHROMA_PATH = "/opt/ragBiblia/rag_biblia/chroma_db"
+CHROMA_PATH = "/app/rag_biblia/chroma_db"
 
 def load_env():
     if os.path.exists("/etc/environment"):
