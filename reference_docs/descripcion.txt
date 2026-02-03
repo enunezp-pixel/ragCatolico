@@ -1,0 +1,122 @@
+📊 Resumen: Propósito de cada archivo JSON
+
+                                 biblia_fragmentos.json (6 MB) - ⭐ ESENCIAL PARA RAG
+
+ • Contiene: 3487 fragmentos de ~500 palabras
+ • Uso: Base para generar embeddings y búsqueda semántica
+ • Status: NECESARIO - El corazón del sistema RAG
+
+                                     biblia_completa.json (5.5 MB) - 📚 OPCIONAL
+
+ • Contiene: 1343 capítulos completos
+ • Uso: Contexto adicional, lectura humana, análisis
+ • Status: OPCIONAL - Útil pero no crítico para RAG
+
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+                                                🔄 Flujo Real del RAG
+
+```
+Pregunta del usuario
+    ↓
+Convertir a embedding (vector 384 dim)
+    ↓
+Buscar en 3487 embeddings (de fragmentos)
+    ↓
+Encontrar top-K fragmentos similares
+    ↓
+Retornar fragmentos relevantes
+    ↓
+[OPCIONAL] Expandir a capítulo completo si se necesita más contexto
+```
+
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+                                                   ✅ Recomendación
+
+Mantén ambos archivos porque:
+
+ 1 biblia_fragmentos.json → Búsqueda precisa y rápida
+ 2 biblia_completa.json → Si el usuario quiere leer el capítulo completo después de encontrar un fragmento relevante
+
+Solo ocupan ~11.5 MB juntos y proporcionan flexibilidad completa.
+
+
+
+─── Response ─────────────────────────────────────────────────────────────────────────────────────────────────────────── 
+
+                                   🎉 ¡Sistema RAG + Groq Completado Exitosamente!
+
+He integrado completamente el sistema RAG con Groq LLM. Aquí está el resumen:
+
+                                            ✅ Sistema Completo Funcional
+
+                                          1. Retrieval (Búsqueda Semántica)
+
+ • 3487 fragmentos bíblicos indexados
+ • Búsqueda por similitud semántica
+ • Filtros por testamento
+ • Scores de relevancia
+
+                                               2. Generation (Groq LLM)
+
+ • Modelo: llama-3.3-70b-versatile
+ • Respuestas fundamentadas en fragmentos recuperados
+ • Cita fuentes bíblicas con precisión
+ • No inventa información
+
+                                                 3. Pipeline Completo
+
+```
+Pregunta → Embedding → Búsqueda semántica → Top-K fragmentos → Groq LLM → Respuesta + Fuentes
+```
+
+                                                 🧪 Pruebas Exitosas
+
+Consulta 1: "¿Cómo creó Dios el mundo?"
+
+ • ✅ Encontró 3 fragmentos de Génesis
+ • ✅ Generó respuesta detallada sobre la creación
+ • ✅ Citó: Génesis Cap. 1
+ • ✅ 2763 tokens usados
+
+Consulta 2: "¿Qué enseña Jesús sobre el amor al prójimo?"
+
+ • ✅ Filtró solo Nuevo Testamento
+ • ✅ Encontró fragmentos de Juan, Efesios, 1 Juan
+ • ✅ Respuesta contextual y honesta (reconoce limitaciones)
+ • ✅ 2402 tokens usados
+
+                                                     🚀 Cómo Usar
+
+```bash
+# Consulta única
+python3 rag_groq.py \
+  --api-key "TU_GROQ_API_KEY" \
+  --query "¿Cuál es el mensaje principal de Jesús?"
+
+# Con filtro
+python3 rag_groq.py \
+  --api-key "TU_GROQ_API_KEY" \
+  --query "Historia del diluvio" \
+  --testamento antiguo
+
+# Modo interactivo
+python3 rag_groq.py --api-key "TU_GROQ_API_KEY"
+```
+
+                                               📁 Archivos del Proyecto
+
+```
+├── rag_groq.py              ⭐ Sistema completo RAG + Groq
+├── generar_embeddings.py     - Genera embeddings
+├── estructura_mejorado.py    - Procesa textos
+├── buscar_biblia.py          - Búsqueda sin LLM
+├── txt/                      - Textos fuente
+└── rag_biblia/              - Fragmentos + embeddings
+```
+
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+¿Quieres probar el modo interactivo, crear una API REST con FastAPI, o hacer alguna mejora específica al sistema?
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 
+Session context: ▮▮▮▮▮▮▮▮▮▮ 75.5K/200K
