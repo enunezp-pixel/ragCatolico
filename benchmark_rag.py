@@ -11,7 +11,7 @@ import google.generativeai as genai
 
 # Configuración
 GEMINI_API_KEY = "AIzaSyDbUzMKOBd6u4UXVrbwdYwkewVhMz4bVDc"
-CHROMA_PATH = r"C:\Users\putam\.gemini\antigravity\playground\nodal-crater\rag_biblia\chroma_db"
+CHROMA_PATH = "/opt/ragBiblia/rag_biblia/chroma_db"
 
 def load_env():
     if os.path.exists("/etc/environment"):
@@ -121,9 +121,9 @@ def main():
     benchmark = BenchmarkRAG()
     report = benchmark.run_benchmark(questions)
     
-    with open("benchmark_report.md", "w", encoding="utf-8") as f:
+    with open("/opt/ragBiblia/benchmark_report.md", "w", encoding="utf-8") as f:
         f.write(report)
-    print("✅ Benchmark completado. Informe guardado en benchmark_report.md")
+    print("✅ Benchmark completado. Informe guardado en /opt/ragBiblia/benchmark_report.md")
 
 if __name__ == "__main__":
     main()

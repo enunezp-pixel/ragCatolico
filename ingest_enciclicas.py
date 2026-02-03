@@ -75,7 +75,7 @@ class GeneradorEmbeddingsEnciclicas:
             
         return fragmentos
 
-    def generar_embeddings(self, fragmentos: List[Dict], batch_size: int = 16):
+    def generar_embeddings(self, fragmentos: List[Dict], batch_size: int = 4):
         print(f"Generando embeddings para {len(fragmentos)} fragmentos...")
         contenidos = [f['contenido'] for f in fragmentos]
         return self.modelo.encode(contenidos, batch_size=batch_size, convert_to_numpy=True)
@@ -100,32 +100,36 @@ class GeneradorEmbeddingsEnciclicas:
         print(f"✅ Upsert completado: {len(ids)} fragmentos.")
 
 def main():
-    base_dir = Path("/opt/ragBiblia/sources/dogma/enciclicas")
-    db_path = "/opt/ragBiblia/rag_biblia/chroma_db"
+    base_dir = Path("./sources/dogma/enciclicas")
+    db_path = "./rag_biblia/chroma_db"
     
     generador = GeneradorEmbeddingsEnciclicas()
-    
-    todos_los_fragmentos = []
     
     print(f"Buscando archivos en {base_dir}...")
     archivos = list(base_dir.glob("**/*.txt"))
     print(f"Encontrados {len(archivos)} archivos.")
     
+    total_procesado = 0
     for arc in archivos:
-        print(f"Procesando: {arc.name}...")
+        print(f"\n--- Procesando: {arc.name} ---")
         try:
             frags = generador.procesar_archivo(arc)
-            todos_los_fragmentos.extend(frags)
-            print(f"   -> {len(frags)} fragmentos.")
+            if not frags:
+                continue
+                
+            print(f"   -> {len(frags)} fragmentos hallados.")
+            
+            # Generar y guardar de inmediato para este archivo
+            embeddings = generador.generar_embeddings(frags)
+            generador.guardar_chroma(frags, embeddings, db_path)
+            
+            total_procesado += len(frags)
+            print(f"   ✅ Acumulado: {total_procesado} fragmentos guardados.")
+            
         except Exception as e:
             print(f"   ❌ Error en {arc.name}: {e}")
             
-    if not todos_los_fragmentos:
-        print("No se encontraron fragmentos para procesar.")
-        return
-
-    embeddings = generador.generar_embeddings(todos_los_fragmentos)
-    generador.guardar_chroma(todos_los_fragmentos, embeddings, db_path)
+    print(f"\n🚀 PROCESO FINALIZADO. Total fragmentos: {total_procesado}")
 
 if __name__ == "__main__":
     main()

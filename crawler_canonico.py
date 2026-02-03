@@ -1,4 +1,3 @@
-import json
 import requests
 from bs4 import BeautifulSoup
 import re
@@ -15,176 +14,65 @@ OUTPUT_DIR = "sources/dogma/canonico"
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"(rendered as KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
 }
 
-def get_links_recursive(url, depth=1, max_depth=2, visited=None):
+def get_links(url):
     """
-    Recursively finds links to the different books/sections.
+    Finds links to the different books/sections from the main index.
+    Targets links in the 'esp/documents/' directory which are the Spanish versions.
     """
-    if visited is None:
-        visited = set()
-    
-    if url in visited or depth > max_depth:
-        return []
-    
-    visited.add(url)
-    print(f"Buscando enlaces en {url} (nivel {depth})...")
-    
-    found_links = set()
-    try:
-        response = requests.get(url, headers=HEADERS, timeout=10)
-        response.encoding = response.apparent_encoding
-        soup = BeautifulSoup(response.content, "html.parser")
-        
-        for a in soup.find_all("a", href=True):
-            href = a["href"]
-            # relevant links: .html, not high-level indexes
-            if ".html" in href and "index" not in href and "htrd" not in href:
-                full_url = urljoin(url, href)
-                if full_url not in found_links:
-                    found_links.add(full_url)
-                    # For index page, we definitely want to dive deeper
-                    if depth < max_depth:
-                        sub_links = get_links_recursive(full_url, depth + 1, max_depth, visited)
-                        found_links.update(sub_links)
-                        
-        return sorted(list(found_links))
-    except Exception as e:
-        print(f"Error obteniendo enlaces en {url}: {e}")
-        return []
-
-def parse_canon_page(url):
-    """
-    Parses a page containing Canons and extracts number and text.
-    """
-    print(f"Procesando {url}...")
+    print(f"Buscando enlaces en {url}...")
     try:
         response = requests.get(url, headers=HEADERS, timeout=15)
         response.encoding = response.apparent_encoding
         soup = BeautifulSoup(response.content, "html.parser")
         
-        # Specific cleaning for Vatican pages
-        # Decompose elements that are definitely not content
-        for tag in soup(['script', 'style', 'nav', 'header', 'footer', 'head', 'title']):
-            tag.decompose()
-            
-        # Common vatican footer text to ignore
-        footer_keywords = ["Copyright", "Dicasterium pro Communicatione", "Libreria Editrice Vaticana", "Santa Sede"]
+        links = set()
         
-        # Get content container - usually a single table or div
-        # Most of the text is inside <p> or just direct text in the body
-        text = soup.get_text(separator="\n")
-        
-        # Basic cleanup: remove the bottom part if it contains the footer keywords
-        for keyword in footer_keywords:
-            if keyword in text:
-                text = text.split(keyword)[0]
-        
-        extracted = []
-        
-        # Regex to find Canons: Start with optional newline/start, then "Can." or "Canon", then number
-        # We allow for some variation in spaces
-        pattern = r'(?:\n|^)\s*(?:Can\.|Canon)\s+(\d{1,4})'
-        
-        matches = list(re.finditer(pattern, text))
-        
-        for i in range(len(matches)):
-            match = matches[i]
-            canon_num = match.group(1)
-            start_pos = match.end()
-            
-            # End pos is start of next match or end of string
-            if i + 1 < len(matches):
-                end_pos = matches[i+1].start()
-            else:
-                end_pos = len(text)
-                
-            content = text[start_pos:end_pos].strip()
-            
-            # Clean content: remove multiple spaces, handle ¬ß character
-            content = re.sub(r'\n+', '\n', content) # Keep single newlines for paragraphs
-            content = re.sub(r'[ \t]+', ' ', content)
-            
-            # Filter: ignore if text is extremely short (likely a navigation fragment)
-            if len(content) > 10:
-                extracted.append({"num": canon_num, "text": content})
-                
-        if not extracted:
-             # Try a fallback if no "Can." matches found (sometimes pages are structured differently)
-             # But for CIC sp, "Can." is standard.
-             print(f"   ‚ö†Ô∏è No se detectaron c√°nones.")
-        else:
-            print(f"   ‚úÖ {len(extracted)} c√°nones extra√≠dos.")
-            
-        return extracted
-        
-    except Exception as e:
-        print(f"Error procesando {url}: {e}")
-        return []
+        # Strategy: The index page links to sections.
+        # Most Spanish links are inside 'esp/documents/' and end with '_sp.html'
+        for a in soup.find_all("a", href=True):
+            href = a["href"]
+            # Filter: must be .html and preferably contain _sp.html or be in esp/
+            if ".html" in href and ("_sp.html" in href or "esp/documents/" in href):
+                if "htrd" in href or "index" in href:
+                    continue
+                full_url = urljk⁄[ä\õôYäCBà[ö‹ÀòY
+ù[›\õ
+CBàBà€‹ùY€[ö‹»H€‹ùY
+\›
+[ö‹ JCBàö[ù
+àë[ò€€ùòY‹»€[ä€‹ùY€[ö‹ _H[õXŸ\»∞Ë[Y‹»[à\‹pÏ[€àäCBàô]\õà€‹ùY€[ö‹√Bà^Ÿ\^Ÿ\[€à\»NÉBàö[ù
+àë\úõ‹àÿù[öY[ô»[ôXŸNàŸ_HäCBàô]\õà◊CBÉBôYà\úŸWÿÿ[õ€ó‹YŸJ\õ
+NÉBàààÉBà\úŸ\»HYŸH€€ùZ[ö[ô»ÿ[õ€ú»[ô^òX›»ù[Xô\à[ô^ÉBàààÉBàö[ù
+àîõÿŸ\ÿ[ô»›\õKããàäCBàûNÉBàô\‹€úŸHHô\]Y\›ÀôŸ]
+\õXY\úœRPQTîÀ[Y[›]LMJCBàô\‹€úŸKô[ò€Ÿ[ô»Hô\‹€úŸKò\\ô[ùŸ[ò€Ÿ[ô√Bà€›\HôX]]Yù[€›\
+ô\‹€úŸKò€€ù[ùö[ú\úŸ\àäCBàBà»‹X⁄YöX»€X[ö[ô»õ‹àò]Xÿ[àYŸ\√Bà»X€€\‹ŸH[[Y[ù»]\ôHYö[ö][Hõ›€€ù[ùBàõ‹àY»[à€›\
+…‹ÿ‹ö\	À	‹›[IÀ	€ò]âÀ	⁄XY\âÀ	Ÿõ€›\âÀ	⁄XY	À	›]I◊JNÉBàYÀôX€€\‹ŸJ
+CBàBà»€€[[€àò]Xÿ[àõ€›\à^»Y€õ‹ôCBàõ€›\ó⁄Ÿ^]€‹ô»H»ê€‹\öY⁄ãëXÿ\›\ö][Hõ»€€[][öXÿ][€ôHãìXúô\öXHY]öXŸHò]Xÿ[òHãîÿ[ùHŸYHóCBàBà»Ÿ]€€ù[ù€€ùZ[ô\àH\›X[HH⁄[ô€HXõH‹à]ÉBà»[‹›ŸàH^\»[ú⁄YHà‹àù\›\ôX›^[àHõŸCBà^H€›\ôŸ]›^
+Ÿ\\ò]‹èHóàäCBàBà»ò\⁄X»€X[ù\àô[[›ôHHõ›€H\ùYà]€€ùZ[ú»Hõ€›\àŸ^]€‹ô√Bàõ‹àŸ^]€‹ô[àõ€›\ó⁄Ÿ^]€‹ôŒÉBàYàŸ^]€‹ô[à^ÉBà^H^ú‹]
+Ÿ^]€‹ô
+VÃCBàBà^òX›YH◊CBàBà»ôYŸ^»ö[ôÿ[õ€úŒà›\ù⁄]‹[€ò[ô]€[ôK‹›\ù[àêÿ[ãàà‹àêÿ[õ€àã[àù[Xô\ÉBà»ŸH[›»õ‹à€€YHò\öX][€à[à‹XŸ\√Bà]\õàHâ ŒóüäW äŒêÿ[óüÿ[õ€äW  ÃKJI√BàBàX]⁄\»H\›
+ôKôö[ô]\ä]\õã^
+JCBàBàõ‹àH[àò[ôŸJ[äX]⁄\ JNÉBàX]⁄HX]⁄\÷⁄WCBàÿ[õ€ó€ù[HHX]⁄ô‹õ›\
+JCBà›\ù‹‹»HX]⁄ô[ô
 
-def main():
-    start_time = time.time()
-    
-    # 1. Get List of Books
-    links = get_links_recursive(BASE_URL)
-    
-    if not links:
-        print("No se encontraron enlaces para procesar.")
-        return
+CBàBà»[ô‹»\»›\ùŸàô^X]⁄‹à[ôŸà›ö[ô√BàYàH
+»H[äX]⁄\ NÉBà[ô‹‹»HX]⁄\÷⁄JÃWKú›\ù
 
-    # 2. Iterate and Parse
-    all_canons = {}
-    
-    for i, link in enumerate(links):
-        print(f"[{i+1}/{len(links)}] ", end="")
-        canons = parse_canon_page(link)
-        for c in canons:
-            num = c["num"]
-            # If we have multiple paragraphs for same canon (rare across pages), join them
-            if num in all_canons:
-                if len(c["text"]) > len(all_canons[num]):
-                    all_canons[num] = c["text"] # Take the more complete one
-            else:
-                all_canons[num] = c["text"]
-                     
-        time.sleep(0.3)
-        
-    # 3. Validation
-    try:
-        unique_nums = sorted([int(k) for k in all_canons.keys() if k.isdigit()])
-        count = len(unique_nums)
-        
-        print("-" * 50)
-        print(f"REPORTE FIN DE PROCESAMIENTO:")
-        print(f"Total C√°nones extra√≠dos: {count}")
-        if count > 0:
-            print(f"Rango detectado: {unique_nums[0]} - {unique_nums[-1]}")
-            
-            expected_total = 1752 # Official CIC has 1752 canons
-            coverage = (count / expected_total) * 100
-            print(f"Cobertura estimada: {coverage:.2f}% ({count}/{expected_total})")
+CBà[ŸNÉBà[ô‹‹»H[ä^
+CBàBà€€ù[ùH^‹›\ù‹‹Œô[ô‹‹◊Kú›ö\
 
-            # Check for gaps
-            expected = range(unique_nums[0], unique_nums[-1] + 1)
-            missing = [n for n in expected if n not in unique_nums]
-            if missing:
-                print(f"‚ö†Ô∏è Faltan {len(missing)} n√∫meros en el rango.")
-                if len(missing) < 30:
-                    print(f"N√∫meros faltantes: {missing}")
-                else:
-                    print(f"Primeros 20 faltantes: {missing[:20]}...")
-
-        # 4. Save
-        output_file = os.path.join(OUTPUT_DIR, "codigo_canonico.json")
-        with open(output_file, "w", encoding="utf-8") as f:
-            json.dump(all_canons, f, ensure_ascii=False, indent=2)
-            
-        print(f"\nArchivo guardado en: {output_file} ({os.path.getsize(output_file)//1024} KB)")
-        print(f"Tiempo total: {int(time.time() - start_time)} segundos.")
-
-    except Exception as e:
-        print(f"Error en validaci√≥n final: {e}")
-
-if __name__ == "__main__":
-    main()
+CBàBà»€X[à€€ù[ùàô[[›ôH][\H‹XŸ\À[ôH0©»⁄\òX›\ÉBà€€ù[ùHôKú›Xäâ◊ä…À	◊âÀ€€ù[ù
+H»ŸY\⁄[ô€Hô]€[ô\»õ‹à\òY‹ò\√Bà€€ù[ùHôKú›Xäâ÷»J…À	»	À€€ù[ù
+CBàBà»ö[\éàY€õ‹ôHYà^\»^ô[Y[H⁄‹ù
+ZŸ[HHò]öYÿ][€àúòY€Y[ù
+CBàYà[ä€€ù[ù
+HàLÉBà^òX›Yò\[ô
+»õù[Héàÿ[õ€ó€ù[Kù^éà€€ù[ùJCBàBàYàõ›^òX›YÉBà»ûHHò[òX⁄»Yàõ»êÿ[ãààX]⁄\»õ›[ô
+€€Y][Y\»YŸ\»\ôH›ùX›\ôYYôô\ô[ùJCBà»ù]õ‹à“P»‹êÿ[ãàà\»›[ô\ôÉBàö[ù
+àà8¶®;Ó#»õ»ŸH]X›\õ€àË[õ€ô\ÀàäCBà[ŸNÉBàö[ù
+àà8ß!H€[ä^òX›Y
+_HË[õ€ô\»^òpÎY‹ÀàäCBàBàô]\õà^òX›YBàBà^Ÿ\^Ÿ\[€à\»NÉBàö[ù
+àë\úõ‹àõÿŸ\ÿ[ô»›\õNàŸ_HäCBàô]\õà◊CBÉBôYàXZfj)
