@@ -1,4 +1,4 @@
-# Documentación del Proceso de Ingesta Progresiva (RAG-Biblia)
+# Documentación del Proceso de Ingesta Progresiva (ragCatolico)
 
 Este documento describe la arquitectura y el flujo de trabajo del sistema de ingesta de documentos (Encíclicas, Derecho Canónico, etc.) optimizado para dispositivos con recursos limitados como la Raspberry Pi.
 
@@ -19,11 +19,11 @@ Se ha refactorizado el script `ingest_enciclicas.py` para operar en un flujo de 
 ### Ejecución en Segundo Plano (Recomendado)
 Para lanzar la ingesta sin bloquear la terminal y con registro de logs:
 ```bash
-docker exec -d rag-biblia-streamlit sh -c 'python3 -u ingest_enciclicas.py > /app/ingest.log 2>&1'
+docker exec -d rag-catolico-streamlit sh -c 'python3 -u ingest_enciclicas.py > /app/ingest.log 2>&1'
 ```
 
 ### Monitoreo de Progreso
-- **Logs en tiempo real:** `docker exec rag-biblia-streamlit tail -f /app/ingest.log`
+- **Logs en tiempo real:** `docker exec rag-catolico-streamlit tail -f /app/ingest.log`
 - **Recuento de base de datos:**
 ```python
 import chromadb

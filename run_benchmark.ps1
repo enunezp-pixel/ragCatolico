@@ -1,7 +1,7 @@
 $sshKey = "c:\Users\putam\.gemini\antigravity\playground\nodal-crater\.ssh\id_agent"
 $piUser = "pi"
 $piIp = "192.168.1.4"
-$containerName = "rag-biblia-streamlit"
+$containerName = "rag-catolico-streamlit"
 
 $content = @'
 import os
@@ -72,7 +72,7 @@ class BenchmarkRAG:
             return f"Error Gemini: {str(e)}"
 
     def run_benchmark(self, questions: List[str]):
-        report = "# Resultados de Benchmarking RAG-Biblia vs Gemini\n\n"
+        report = "# Resultados de Benchmarking ragCatolico vs Gemini\n\n"
         
         for i, q in enumerate(questions):
             print(f"[{i+1}/{len(questions)}] Procesando: {q}")
@@ -81,7 +81,7 @@ class BenchmarkRAG:
             gemini_output = self.get_gemini_response(q)
             
             report += f"## Pregunta {i+1}: {q}\n\n"
-            report += "### 🟢 RAG-Biblia (Con Contexto Local)\n"
+            report += "### 🟢 ragCatolico (Con Contexto Local)\n"
             report += f"{rag_output}\n\n"
             report += "#### Contexto Recuperado:\n"
             report += f"```\n{context[:500]}...\n```\n\n"

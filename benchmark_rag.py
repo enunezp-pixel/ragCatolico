@@ -59,7 +59,7 @@ class BenchmarkRAG:
         return response.text
 
     def run_benchmark(self, questions: List[str]):
-        report = "# Resultados de Benchmarking RAG-Biblia vs Gemini\n\n"
+        report = "# Resultados de Benchmarking ragCatolico vs Gemini\n\n"
         
         for i, q in enumerate(questions):
             print(f"[{i+1}/{len(questions)}] Procesando: {q}")
@@ -68,7 +68,7 @@ class BenchmarkRAG:
             gemini_output = self.get_gemini_response(q)
             
             report += f"## Pregunta {i+1}: {q}\n\n"
-            report += "### 🟢 RAG-Biblia (Con Contexto Local)\n"
+            report += "### 🟢 ragCatolico (Con Contexto Local)\n"
             report += f"{rag_output}\n\n"
             report += "#### Contexto Recuperado:\n"
             report += f"```\n{context[:500]}...\n```\n\n"
@@ -121,9 +121,9 @@ def main():
     benchmark = BenchmarkRAG()
     report = benchmark.run_benchmark(questions)
     
-    with open("/opt/ragBiblia/benchmark_report.md", "w", encoding="utf-8") as f:
+    with open("/opt/ragCatolico/benchmark_report.md", "w", encoding="utf-8") as f:
         f.write(report)
-    print("✅ Benchmark completado. Informe guardado en /opt/ragBiblia/benchmark_report.md")
+    print("✅ Benchmark completado. Informe guardado en /opt/ragCatolico/benchmark_report.md")
 
 if __name__ == "__main__":
     main()
